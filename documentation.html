@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Invoice - Setup Guide</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Noto Sans Thai', sans-serif; }
+        .hide { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-20">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2 font-bold text-lg tracking-wide">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Smart Invoice Guide
+            </div>
+            <div class="flex bg-slate-800 rounded-lg p-1">
+                <button id="btn-th" onclick="setLang('th')" class="px-4 py-1.5 text-sm font-semibold rounded-md bg-sky-500 text-white shadow-sm transition-all">TH</button>
+                <button id="btn-en" onclick="setLang('en')" class="px-4 py-1.5 text-sm font-semibold rounded-md text-slate-300 hover:text-white transition-all">EN</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 mt-10">
+        
+        <!-- ================= THAI CONTENT ================= -->
+        <div id="content-th">
+            <div class="mb-10 text-center">
+                <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">📊 คู่มือการเชื่อมต่อเข้ากับ Google Sheets</h1>
+                <p class="text-slate-600">ตั้งค่าให้ระบบส่งยอดขายและประวัติการออกบิลไปบันทึกไว้ในตารางของคุณโดยอัตโนมัติ ภายใน 5 ขั้นตอน</p>
+            </div>
+
+            <div class="space-y-12">
+                <!-- Step 1 -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-sky-600 mb-4 flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">1</span> 
+                        สร้างไฟล์ Google Sheets ใหม่
+                    </h2>
+                    <ol class="list-decimal list-inside space-y-3 text-slate-700 ml-2">
+                        <li>ไปที่ <a href="https://docs.google.com/spreadsheets" target="_blank" class="text-sky-500 font-medium hover:underline">Google Sheets</a> แล้วสร้างไฟล์ใหม่ (Blank spreadsheet)</li>
+                        <li>ตั้งชื่อไฟล์ตามต้องการ เช่น "ฐานข้อมูลใบแจ้งหนี้"</li>
+                        <li>ในแถวแรก (Row 1) ให้พิมพ์หัวข้อคอลัมน์ดังนี้ (พิมพ์ให้ตรงเป๊ะ):
+                            <ul class="list-disc list-inside ml-6 mt-2 grid grid-cols-2 gap-2 text-sm bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                <li>A1 = <code class="bg-slate-200 px-1 rounded text-pink-600">Date</code></li>
+                                <li>B1 = <code class="bg-slate-200 px-1 rounded text-pink-600">DueDate</code></li>
+                                <li>C1 = <code class="bg-slate-200 px-1 rounded text-pink-600">DocNo</code></li>
+                                <li>D1 = <code class="bg-slate-200 px-1 rounded text-pink-600">PONumber</code></li>
+                                <li>E1 = <code class="bg-slate-200 px-1 rounded text-pink-600">ClientName</code></li>
+                                <li>F1 = <code class="bg-slate-200 px-1 rounded text-pink-600">Subtotal</code></li>
+                                <li>G1 = <code class="bg-slate-200 px-1 rounded text-pink-600">TaxAmount</code></li>
+                                <li>H1 = <code class="bg-slate-200 px-1 rounded text-pink-600">WHTAmount</code></li>
+                                <li>I1 = <code class="bg-slate-200 px-1 rounded text-pink-600">GrandTotal</code></li>
+                            </ul>
+                        </li>
+                    </ol>
+                </section>
+
+                <!-- Step 2 -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-sky-600 mb-4 flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">2</span> 
+                        เปิดใช้งาน Apps Script
+                    </h2>
+                    <ol class="list-decimal list-inside space-y-3 text-slate-700 ml-2">
+                        <li>ที่เมนูด้านบนของ Google Sheets คลิกที่ <strong>"ส่วนขยาย (Extensions)"</strong></li>
+                        <li>เลือก <strong>"Apps Script"</strong></li>
+                        <li>หน้าต่างเขียนโค้ดจะเปิดขึ้นมา ให้ลบโค้ดเดิมทิ้งให้หมด</li>
+                    </ol>
+                </section>
+
+                <!-- Step 3 -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-sky-600 mb-4 flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">3</span> 
+                        วางโค้ดเชื่อมต่อ
+                    </h2>
+                    <p class="mb-4 text-slate-700 ml-2">คัดลอก (Copy) โค้ดด้านล่างนี้ ไปวางในหน้า Apps Script ที่เปิดไว้:</p>
+                    <div class="relative group">
+                        <button onclick="copyCode()" class="absolute top-3 right-3 bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-md text-xs font-semibold backdrop-blur-sm transition-all border border-white/20">Copy Code</button>
+                        <pre id="code-block" class="bg-slate-900 text-sky-300 p-5 rounded-xl overflow-x-auto text-sm leading-relaxed shadow-inner"><code>function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  
+  sheet.appendRow([
+    data.date,
+    data.dueDate,
+    data.docNo,
+    data.poNumber,
+    data.clientName,
+    data.subtotal,
+    data.taxAmount,
+    data.whtAmount,
+    data.grandTotal
+  ]);
+  
+  return ContentService.createTextOutput("Success").setMimeType(ContentService.MimeType.TEXT);
+}</code></pre>
+                    </div>
+                </section>
+
+                <!-- Step 4 -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-sky-600 mb-4 flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">4</span> 
+                        เผยแพร่ (Deploy) และรับ URL
+                    </h2>
+                    <ol class="list-decimal list-inside space-y-3 text-slate-700 ml-2">
+                        <li>มุมขวาบนของ Apps Script กดปุ่มสีน้ำเงิน <strong>"ทำให้ใช้งานได้ (Deploy)"</strong> -> เลือก <strong>"การทำให้ใช้งานได้รายการใหม่ (New deployment)"</strong></li>
+                        <li>ตรง "เลือกประเภท" (รูปฟันเฟือง ⚙️) ให้เลือก <strong>"เว็บแอป (Web app)"</strong></li>
+                        <li class="text-rose-600 font-semibold bg-rose-50 p-2 rounded-md">ช่อง <u>การเข้าถึง (Who has access)</u> สำคัญมาก! ให้เปลี่ยนเป็น "ทุกคน (Anyone)"</li>
+                        <li>กดปุ่ม <strong>"ทำให้ใช้งานได้ (Deploy)"</strong> (หากมีหน้าต่างเด้งเตือน ให้คลิก "อนุญาตการเข้าถึง (Authorize access)")</li>
+                        <li>เมื่อเสร็จแล้ว จะมี <strong>Web App URL</strong> ยาวๆ แสดงขึ้นมา ให้ <strong>คัดลอก (Copy)</strong> URL นั้นเก็บไว้</li>
+                    </ol>
+                </section>
+
+                <!-- Step 5 -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-sky-600 mb-4 flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">5</span> 
+                        นำ URL มาใส่ในโปรแกรม
+                    </h2>
+                    <ol class="list-decimal list-inside space-y-3 text-slate-700 ml-2">
+                        <li>เปิดโปรแกรม Smart Invoice ของคุณ</li>
+                        <li>ไปที่แท็บ <strong>"ส่งออก (Export)"</strong> ที่เมนูด้านซ้าย</li>
+                        <li>นำ URL ที่คัดลอกมา ไปวางในช่อง <strong>"Web App URL"</strong></li>
+                        <li>ทดลองสร้างบิล แล้วกดปุ่ม <strong>"ส่งข้อมูลเข้า Sheets"</strong> ข้อมูลจะเด้งเข้าไปอยู่ในตารางทันที! 🚀</li>
+                    </ol>
+                </section>
+            </div>
+        </div>
+
+        <!-- ================= ENGLISH CONTENT ================= -->
+        <div id="content-en" class="hide">
+            <div class="mb-10 text-center">
+                <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">📊 Google Sheets Integration Guide</h1>
+                <p class="text-slate-600">Configure your system to automatically log your sales and invoice records directly to Google Sheets in 5 simple steps.</p>
+            </div>
+
+            <div class="space-y-12">
+                <!-- Step 1 -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-sky-600 mb-4 flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">1</span> 
+                        Create a New Google Sheet
+                    </h2>
+                    <ol class="list-decimal list-inside space-y-3 text-slate-700 ml-2">
+                        <li>Go to <a href="https://docs.google.com/spreadsheets" target="_blank" class="text-sky-500 font-medium hover:underline">Google Sheets</a> and create a new <strong>Blank spreadsheet</strong>.</li>
+                        <li>Name your file as desired (e.g., "Invoice Database").</li>
+                        <li>In the first row (Row 1), type the following column headers exactly as shown:
+                            <ul class="list-disc list-inside ml-6 mt-2 grid grid-cols-2 gap-2 text-sm bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                <li>A1 = <code class="bg-slate-200 px-1 rounded text-pink-600">Date</code></li>
+                                <li>B1 = <code class="bg-slate-200 px-1 rounded text-pink-600">DueDate</code></li>
+                                <li>C1 = <code class="bg-slate-200 px-1 rounded text-pink-600">DocNo</code></li>
+                                <li>D1 = <code class="bg-slate-200 px-1 rounded text-pink-600">PONumber</code></li>
+                                <li>E1 = <code class="bg-slate-200 px-1 rounded text-pink-600">ClientName</code></li>
+                                <li>F1 = <code class="bg-slate-200 px-1 rounded text-pink-600">Subtotal</code></li>
+                                <li>G1 = <code class="bg-slate-200 px-1 rounded text-pink-600">TaxAmount</code></li>
+                                <li>H1 = <code class="bg-slate-200 px-1 rounded text-pink-600">WHTAmount</code></li>
+                                <li>I1 = <code class="bg-slate-200 px-1 rounded text-pink-600">GrandTotal</code></li>
+                            </ul>
+                        </li>
+                    </ol>
+                </section>
+
+                <!-- Step 2 -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-sky-600 mb-4 flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">2</span> 
+                        Enable Apps Script
+                    </h2>
+                    <ol class="list-decimal list-inside space-y-3 text-slate-700 ml-2">
+                        <li>From the top menu in your Google Sheet, click on <strong>Extensions</strong>.</li>
+                        <li>Select <strong>Apps Script</strong>.</li>
+                        <li>The code editor window will open. Delete any existing code in the editor.</li>
+                    </ol>
+                </section>
+
+                <!-- Step 3 -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-sky-600 mb-4 flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">3</span> 
+                        Paste the Integration Code
+                    </h2>
+                    <p class="mb-4 text-slate-700 ml-2">Copy the Javascript code below and paste it into the Apps Script editor:</p>
+                    <div class="relative group">
+                        <button onclick="copyCode()" class="absolute top-3 right-3 bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-md text-xs font-semibold backdrop-blur-sm transition-all border border-white/20">Copy Code</button>
+                        <pre class="bg-slate-900 text-sky-300 p-5 rounded-xl overflow-x-auto text-sm leading-relaxed shadow-inner"><code>function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  
+  sheet.appendRow([
+    data.date,
+    data.dueDate,
+    data.docNo,
+    data.poNumber,
+    data.clientName,
+    data.subtotal,
+    data.taxAmount,
+    data.whtAmount,
+    data.grandTotal
+  ]);
+  
+  return ContentService.createTextOutput("Success").setMimeType(ContentService.MimeType.TEXT);
+}</code></pre>
+                    </div>
+                </section>
+
+                <!-- Step 4 -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-sky-600 mb-4 flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">4</span> 
+                        Deploy and Get the Web App URL
+                    </h2>
+                    <ol class="list-decimal list-inside space-y-3 text-slate-700 ml-2">
+                        <li>In the top right corner, click the blue <strong>Deploy</strong> button, then select <strong>New deployment</strong>.</li>
+                        <li>Click the "Select type" gear icon ⚙️ and choose <strong>Web app</strong>.</li>
+                        <li class="text-rose-600 font-semibold bg-rose-50 p-2 rounded-md">CRITICAL STEP: Under the <u>Who has access</u> dropdown, you MUST change it to "Anyone".</li>
+                        <li>Click the <strong>Deploy</strong> button. (If prompted, click "Authorize access" and allow the permissions).</li>
+                        <li>Once deployed, you will see a long <strong>Web App URL</strong>. <strong>Copy</strong> this URL.</li>
+                    </ol>
+                </section>
+
+                <!-- Step 5 -->
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+                    <h2 class="text-xl font-bold text-sky-600 mb-4 flex items-center gap-2">
+                        <span class="bg-sky-100 text-sky-700 w-8 h-8 flex items-center justify-center rounded-full text-sm">5</span> 
+                        Connect to Smart Invoice
+                    </h2>
+                    <ol class="list-decimal list-inside space-y-3 text-slate-700 ml-2">
+                        <li>Open your Smart Invoice application.</li>
+                        <li>Navigate to the <strong>Export</strong> tab on the sidebar.</li>
+                        <li>Paste the copied URL into the <strong>Apps Script Web App URL</strong> input field.</li>
+                        <li>Try generating an invoice and click <strong>Send to Google Sheets</strong>. Your data will instantly appear in your spreadsheet! 🚀</li>
+                    </ol>
+                </section>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toaster Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-2 rounded shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        ✅ Code copied to clipboard!
+    </div>
+
+    <script>
+        // Language Toggle Logic
+        function setLang(lang) {
+            const btnTh = document.getElementById('btn-th');
+            const btnEn = document.getElementById('btn-en');
+            const contentTh = document.getElementById('content-th');
+            const contentEn = document.getElementById('content-en');
+
+            if (lang === 'th') {
+                btnTh.className = "px-4 py-1.5 text-sm font-semibold rounded-md bg-sky-500 text-white shadow-sm transition-all";
+                btnEn.className = "px-4 py-1.5 text-sm font-semibold rounded-md text-slate-300 hover:text-white transition-all";
+                contentTh.classList.remove('hide');
+                contentEn.classList.add('hide');
+            } else {
+                btnEn.className = "px-4 py-1.5 text-sm font-semibold rounded-md bg-sky-500 text-white shadow-sm transition-all";
+                btnTh.className = "px-4 py-1.5 text-sm font-semibold rounded-md text-slate-300 hover:text-white transition-all";
+                contentEn.classList.remove('hide');
+                contentTh.classList.add('hide');
+            }
+        }
+
+        // Copy Code Logic
+        function copyCode() {
+            const codeText = `function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  
+  sheet.appendRow([
+    data.date,
+    data.dueDate,
+    data.docNo,
+    data.poNumber,
+    data.clientName,
+    data.subtotal,
+    data.taxAmount,
+    data.whtAmount,
+    data.grandTotal
+  ]);
+  
+  return ContentService.createTextOutput("Success").setMimeType(ContentService.MimeType.TEXT);
+}`;
+            navigator.clipboard.writeText(codeText).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
